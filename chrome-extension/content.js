@@ -1,6 +1,6 @@
 // Projects to count hours for, in display order. Events titled "Work - <project>" are
 // matched case-insensitively. Add a new project by adding its name here (no commas).
-const PROJECTS = ['POL', 'DBT'];
+const PROJECTS = ['POL', 'DBT', 'HMRC'];
 
 // Project that events titled just "Work" are counted towards
 const DEFAULT_PROJECT = 'POL';
