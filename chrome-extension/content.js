@@ -1,3 +1,20 @@
+// Projects to count hours for, in display order. Events titled "Work - <project>" are
+// matched case-insensitively. Add a new project by adding its name here (no commas).
+const PROJECTS = ['POL', 'DBT', 'HMRC'];
+
+// Project that events titled just "Work" are counted towards
+const DEFAULT_PROJECT = 'POL';
+
+// Returns the project for an event title, or null if it isn't work on a known project
+function projectFromTitle(title) {
+  const match = title.trim().match(/^work(?:\s*-\s*(.+))?$/i);
+  if (!match) return null;
+  if (!match[1]) return DEFAULT_PROJECT;
+
+  const name = match[1].toLowerCase();
+  return PROJECTS.find(p => p.toLowerCase() === name) || null;
+}
+
 function parseTime24ToHours(str) {
   const match = str.trim().match(/(\d{1,2}):(\d{2})/);
   if (!match) return null;
@@ -68,15 +85,8 @@ function scrapeWorkMeetings() {
     // Format: "13:45 to 17:15, Work, Tom Natt, No location, 24 March 2026"
     const match = text.match(/^(\d{1,2}:\d{2})\s+to\s+(\d{1,2}:\d{2}),\s*([^,]+)(?:.*,\s*(\d{1,2}\s+\w+\s+\d{4}))?/);
     if (!match) return;
-    const titleTrimmed = match[3].trim();
-    let project;
-    if (/^work$/i.test(titleTrimmed) || /^work\s*-\s*pol$/i.test(titleTrimmed)) {
-      project = 'POL';
-    } else if (/^work\s*-\s*dbt$/i.test(titleTrimmed)) {
-      project = 'DBT';
-    } else {
-      return;
-    }
+    const project = projectFromTitle(match[3]);
+    if (!project) return;
 
     seen.add(text);
 
@@ -177,7 +187,7 @@ function showOverlay(monday) {
     : '';
 
   const columnsHtml = meetings.length
-    ? `${buildColumn('POL')}${buildColumn('DBT')}`
+    ? PROJECTS.map(buildColumn).join('')
     : `<p id="wcm-empty">No hours logged for any project this week.</p>`;
 
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -202,8 +212,7 @@ function showOverlay(monday) {
     ? `<div id="wcm-sheet">
         <p id="wcm-sheet-label">Spreadsheet</p>
         <div id="wcm-sheet-cols">
-          ${buildSheetColumn('POL')}
-          ${buildSheetColumn('DBT')}
+          ${PROJECTS.map(buildSheetColumn).join('')}
         </div>
       </div>`
     : '';
