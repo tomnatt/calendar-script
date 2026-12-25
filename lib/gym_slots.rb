@@ -27,7 +27,7 @@ class GymSlots < Calendar
     output
   end
 
-  # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+  # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
   def update_slots(start_date, blocks)
     # 8 slots per block
     number_slots = blocks * 8
@@ -60,7 +60,6 @@ class GymSlots < Calendar
 
     output
   end
-  # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
   def create_booking(slot)
     { name:       slot.summary,
